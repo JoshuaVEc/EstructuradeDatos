@@ -64,4 +64,15 @@ public class GraphAlgorithms {
             level = nextLevel; // relabel 'next' level to become the current
         }
     }
+
+    /** Computes shortest-path distances from src vertex to all reachable vertices of g (Code Fragment 14.13). */
+    public static <V> Map<Vertex<V>, Integer> shortestPathLengths(Graph<V, Integer> g, Vertex<V> src) {
+        return ShortestPath.shortestPathLengths(g, src);
+    }
+
+    /** Reconstructs a shortest-path tree rooted at vertex s, given distance map d (Code Fragment 14.14). */
+    public static <V> Map<Vertex<V>, Edge<Integer>> spTree(Graph<V, Integer> g, Vertex<V> s,
+                                                           Map<Vertex<V>, Integer> d) {
+        return ShortestPath.spTree(g, s, d);
+    }
 }
