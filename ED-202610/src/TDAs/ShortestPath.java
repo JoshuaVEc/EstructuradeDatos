@@ -3,9 +3,7 @@ package TDAs;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class ShortestPath {
-
 
     public static <V> Map<Vertex<V>, Integer> shortestPathLengths(Graph<V, Integer> g, Vertex<V> src) {
         Map<Vertex<V>, Integer> d = new ProbeHashMap<>();
@@ -42,10 +40,6 @@ public class ShortestPath {
         return cloud;
     }
 
-    /**
-     * Reconstruye el árbol de caminos mínimos con raíz en {@code s},
-     * dado el mapa de distancias {@code d}.
-     */
     public static <V> Map<Vertex<V>, Edge<Integer>> spTree(Graph<V, Integer> g, Vertex<V> s,
                                                            Map<Vertex<V>, Integer> d) {
         Map<Vertex<V>, Edge<Integer>> tree = new ProbeHashMap<>();
@@ -67,20 +61,12 @@ public class ShortestPath {
         return tree;
     }
 
-    /**
-     * Reconstruye la secuencia ordenada de aristas del camino más corto
-     * desde {@code src} hasta {@code dest} usando el árbol {@code tree}.
-     */
     public static <V> PositionalList<Edge<Integer>> constructShortestPath(Graph<V, Integer> g,
                                                                           Vertex<V> src, Vertex<V> dest,
                                                                           Map<Vertex<V>, Edge<Integer>> tree) {
         return GraphAlgorithms.constructPath(g, src, dest, tree);
     }
 
-    /**
-     * Devuelve la secuencia ordenada de elementos de vértices desde {@code src}
-     * hasta {@code dest} utilizando el árbol de caminos mínimos {@code tree}.
-     */
     public static <V> List<V> getShortestPathVertices(Graph<V, Integer> g,
                                                       Vertex<V> src, Vertex<V> dest,
                                                       Map<Vertex<V>, Edge<Integer>> tree) {

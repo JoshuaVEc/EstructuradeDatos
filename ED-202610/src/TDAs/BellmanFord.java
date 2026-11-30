@@ -2,19 +2,8 @@ package TDAs;
 
 import java.util.List;
 
-/**
- * Implementación reutilizable del algoritmo de Bellman-Ford
- * para caminos más cortos con pesos enteros (incluyendo pesos negativos)
- * y detección de ciclos de peso negativo.
- */
 public class BellmanFord {
 
-    /**
-     * Calcula las distancias más cortas desde {@code src} hacia todos los
-     * vértices de {@code g} permitiendo aristas con ponderaciones negativas.
-     *
-     * @throws IllegalStateException si existe un ciclo de peso negativo alcanzable desde {@code src}
-     */
     public static <V> Map<Vertex<V>, Integer> shortestPathLengths(Graph<V, Integer> g, Vertex<V> src) {
         Map<Vertex<V>, Integer> d = new ProbeHashMap<>();
         for (Vertex<V> v : g.vertices()) {
@@ -68,10 +57,6 @@ public class BellmanFord {
         return d;
     }
 
-    /**
-     * Verifica si el grafo {@code g} contiene un ciclo de peso negativo
-     * alcanzable desde el vértice origen {@code src}.
-     */
     public static <V> boolean hasNegativeCycle(Graph<V, Integer> g, Vertex<V> src) {
         try {
             shortestPathLengths(g, src);
@@ -81,29 +66,17 @@ public class BellmanFord {
         }
     }
 
-    /**
-     * Reconstruye el árbol de caminos mínimos con raíz en {@code s},
-     * dado el mapa de distancias {@code d}.
-     */
     public static <V> Map<Vertex<V>, Edge<Integer>> spTree(Graph<V, Integer> g, Vertex<V> s,
                                                            Map<Vertex<V>, Integer> d) {
         return ShortestPath.spTree(g, s, d);
     }
 
-    /**
-     * Reconstruye la secuencia ordenada de aristas del camino más corto
-     * desde {@code src} hasta {@code dest} usando el árbol {@code tree}.
-     */
     public static <V> PositionalList<Edge<Integer>> constructShortestPath(Graph<V, Integer> g,
                                                                           Vertex<V> src, Vertex<V> dest,
                                                                           Map<Vertex<V>, Edge<Integer>> tree) {
         return ShortestPath.constructShortestPath(g, src, dest, tree);
     }
 
-    /**
-     * Devuelve la secuencia ordenada de elementos de vértices desde {@code src}
-     * hasta {@code dest} utilizando el árbol de caminos mínimos {@code tree}.
-     */
     public static <V> List<V> getShortestPathVertices(Graph<V, Integer> g,
                                                       Vertex<V> src, Vertex<V> dest,
                                                       Map<Vertex<V>, Edge<Integer>> tree) {

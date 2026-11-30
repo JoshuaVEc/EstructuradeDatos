@@ -2,14 +2,9 @@ package TDAs;
 
 import java.util.Comparator;
 
-/**
- * An implementation of an adaptable priority queue using an array-based heap.
- */
 public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
         implements AdaptablePriorityQueue<K, V> {
 
-    // ---------------- nested AdaptablePQEntry class ----------------
-    /** Extension of the PQEntry to include location information. */
     protected static class AdaptablePQEntry<K, V> extends PQEntry<K, V> {
         private int index;
 
@@ -20,19 +15,16 @@ public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
 
         public int getIndex() { return index; }
         public void setIndex(int j) { index = j; }
-    } // ----------- end of nested AdaptablePQEntry class -----------
+    }
 
-    /** Creates an empty adaptable priority queue using natural ordering of keys. */
     public HeapAdaptablePriorityQueue() {
         super();
     }
 
-    /** Creates an empty adaptable priority queue using the given comparator. */
     public HeapAdaptablePriorityQueue(Comparator<K> comp) {
         super(comp);
     }
 
-    /** Validates an entry to ensure it is location-aware. */
     protected AdaptablePQEntry<K, V> validate(Entry<K, V> entry) throws IllegalArgumentException {
         if (!(entry instanceof AdaptablePQEntry)) {
             throw new IllegalArgumentException("Invalid entry");
@@ -45,7 +37,6 @@ public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
         return locator;
     }
 
-    /** Exchanges the entries at indices i and j of the array list. */
     @Override
     protected void swap(int i, int j) {
         super.swap(i, j);
@@ -53,7 +44,6 @@ public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
         ((AdaptablePQEntry<K, V>) heap.get(j)).setIndex(j);
     }
 
-    /** Restores the heap property by moving the entry at index j upward/downward. */
     protected void bubble(int j) {
         if (j > 0 && compare(heap.get(j), heap.get(parent(j))) < 0) {
             upheap(j);
@@ -62,7 +52,6 @@ public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
         }
     }
 
-    /** Inserts a key-value pair and returns the entry created. */
     @Override
     public Entry<K, V> insert(K key, V value) throws IllegalArgumentException {
         checkKey(key);
@@ -72,7 +61,6 @@ public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
         return newest;
     }
 
-    /** Removes the given entry from the priority queue. */
     @Override
     public void remove(Entry<K, V> entry) throws IllegalArgumentException {
         AdaptablePQEntry<K, V> locator = validate(entry);
@@ -86,7 +74,6 @@ public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
         }
     }
 
-    /** Replaces the key of an entry. */
     @Override
     public void replaceKey(Entry<K, V> entry, K key) throws IllegalArgumentException {
         AdaptablePQEntry<K, V> locator = validate(entry);
@@ -95,7 +82,6 @@ public class HeapAdaptablePriorityQueue<K, V> extends HeapPriorityQueue<K, V>
         bubble(locator.getIndex());
     }
 
-    /** Replaces the value of an entry. */
     @Override
     public void replaceValue(Entry<K, V> entry, V value) throws IllegalArgumentException {
         AdaptablePQEntry<K, V> locator = validate(entry);
