@@ -65,6 +65,112 @@ public class GraphAlgorithms {
         }
     }
 
+    /** Performs breadth-first search for the entire graph and returns the BFS forest as a map. */
+    public static <V, E> Map<Vertex<V>, Edge<E>> BFSComplete(Graph<V, E> g) {
+        Set<Vertex<V>> known = new HashSet<>();
+        Map<Vertex<V>, Edge<E>> forest = new ProbeHashMap<>();
+        for (Vertex<V> u : g.vertices())
+            if (!known.contains(u))
+                BFS(g, u, known, forest);
+        return forest;
+    }
+
+    /** Converts graph g into its transitive closure (Code Fragment 14.9). */
+    public static <V, E> void transitiveClosure(Graph<V, E> g) {
+        for (Vertex<V> k : g.vertices())
+            for (Vertex<V> i : g.vertices())
+                // verify that edge (i,k) exists in the partial closure
+                if (i != k && g.getEdge(i, k) != null)
+                    for (Vertex<V> j : g.vertices())
+                        // verify that edge (k,j) exists in the partial closure
+                        if (i != j && j != k && g.getEdge(k, j) != null)
+                            // if (i,j) not yet included, add it to the closure
+                            if (g.getEdge(i, j) == null)
+                                g.insertEdge(i, j, null);
+    }
+
+    /** Returns a list of vertices of directed acyclic graph g in topological order (Code Fragment 14.10). */
+    public static <V, E> PositionalList<Vertex<V>> topologicalSort(Graph<V, E> g) {
+        // list of vertices placed in topological order
+        PositionalList<Vertex<V>> topo = new LinkedPositionalList<>();
+        // container of vertices that have no remaining constraints
+        Stack<Vertex<V>> ready = new LinkedStack<>();
+        // map keeping track of remaining in-degree for each vertex
+        Map<Vertex<V>, Integer> inCount = new ProbeHashMap<>();
+        for (Vertex<V> u : g.vertices()) {
+            inCount.put(u, g.inDegree(u)); // initialize with actual in-degree
+            if (inCount.get(u) == 0)       // if u has no incoming edges,
+                ready.push(u);             // it is free of constraints
+        }
+        while (!ready.isEmpty()) {
+            Vertex<V> u = ready.pop();
+            topo.addLast(u);
+            for (Edge<E> e : g.outgoingEdges(u)) { // consider all outgoing neighbors of u
+                Vertex<V> v = g.opposite(u, e);
+                inCount.put(v, inCount.get(v) - 1); // v has one less constraint without u
+                if (inCount.get(v) == 0)
+                    ready.push(v);
+            }
+        }
+        return topo;
+    }
+
+    /** Returns true if directed graph g is strongly connected. */
+    public static <V, E> boolean isStronglyConnected(Graph<V, E> g) {
+        if (g.numVertices() == 0) {
+            return true;
+        }
+        Vertex<V> start = g.vertices().iterator().next();
+        Set<Vertex<V>> known = new HashSet<>();
+        Map<Vertex<V>, Edge<E>> forest = new ProbeHashMap<>();
+        DFS(g, start, known, forest);
+        if (known.size() != g.numVertices()) {
+            return false;
+        }
+
+        // Build G' with all edges reversed
+        Graph<V, E> reversed = new AdjacencyMapGraph<>(true);
+        Map<Vertex<V>, Vertex<V>> vertexMap = new ProbeHashMap<>();
+        for (Vertex<V> u : g.vertices()) {
+            vertexMap.put(u, reversed.insertVertex(u.getElement()));
+        }
+        for (Edge<E> e : g.edges()) {
+            Vertex<V>[] endpoints = g.endVertices(e);
+            reversed.insertEdge(vertexMap.get(endpoints[1]), vertexMap.get(endpoints[0]), e.getElement());
+        }
+
+        Set<Vertex<V>> knownRev = new HashSet<>();
+        Map<Vertex<V>, Edge<E>> forestRev = new ProbeHashMap<>();
+        DFS(reversed, vertexMap.get(start), knownRev, forestRev);
+        return knownRev.size() == reversed.numVertices();
+    }
+
+    /** Computes shortest-path distances from src in a weighted DAG using topological ordering. */
+    public static <V> Map<Vertex<V>, Integer> dagShortestPathLengths(Graph<V, Integer> g, Vertex<V> src) {
+        PositionalList<Vertex<V>> topo = topologicalSort(g);
+        if (topo.size() != g.numVertices()) {
+            throw new IllegalArgumentException("El grafo contiene un ciclo y no es un DAG.");
+        }
+        Map<Vertex<V>, Integer> d = new ProbeHashMap<>();
+        for (Vertex<V> v : g.vertices()) {
+            d.put(v, (v == src) ? 0 : Integer.MAX_VALUE);
+        }
+        for (Vertex<V> u : topo) {
+            int du = d.get(u);
+            if (du == Integer.MAX_VALUE) {
+                continue;
+            }
+            for (Edge<Integer> e : g.outgoingEdges(u)) {
+                Vertex<V> v = g.opposite(u, e);
+                int wgt = e.getElement();
+                if (du + wgt < d.get(v)) {
+                    d.put(v, du + wgt);
+                }
+            }
+        }
+        return d;
+    }
+
     public static <V> Map<Vertex<V>, Integer> shortestPathLengths(Graph<V, Integer> g, Vertex<V> src) {
         return ShortestPath.shortestPathLengths(g, src);
     }
